@@ -47,3 +47,11 @@ async function syncProducts() {
   const r = await Product.deleteMany({ slug: { $nin: slugs } });
   console.log(`[mongo] products synced from data/products.js (${slugs.length} headphones${r.deletedCount ? `, removed ${r.deletedCount} old` : ""})`);
 }
+
+let once = null;
+/** Serverless: connect once per warm instance (no retry loop, no product sync). */
+export function connectDbOnce() {
+  if (dbReady()) return Promise.resolve();
+  if (!once) once = mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 }).catch(err => { once = null; throw err; });
+  return once;
+}
