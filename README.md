@@ -2,7 +2,9 @@
 
 A full-stack MERN store for NOVIQ headphones: a scroll-animated storefront with a cart, online payments and free listening-session bookings.
 
-**Live site:** https://noviq-headphones.netlify.app
+**Demo (front end):** https://nishanth-builds.github.io/noviq/
+
+The demo on GitHub Pages shows the front end only. Cart, orders and bookings need the backend, which runs on the Netlify version (see the `feature/live-site` branch).
 
 ## Tech stack
 
@@ -13,17 +15,16 @@ This project is built on the **MERN stack**:
 - **R**eact: front end
 - **N**ode.js: server runtime
 
-Payments run through Razorpay, and the site is hosted on Netlify.
+Payments run through Razorpay.
 
 ## Features
 
 - Animated product pages with a scroll story
 - Sound page with a lineup of six headphone colours that light up one by one
-- Product catalogue served from MongoDB, kept in sync with `server/data/products.js`
+- Product catalogue served from MongoDB
 - Cart and order placement
-- Razorpay payments, either full payment or a per-headphone booking amount (`PAY_MODE`)
+- Razorpay payments, either full payment or a per-headphone booking amount
 - Free 30-minute listening sessions with date and time-slot booking
-- Runs locally as two processes, or deploys to Netlify as a static site plus one serverless function
 
 ## Run locally
 
@@ -51,7 +52,7 @@ The client forwards `/api` requests to the server on port 5000. On startup the s
 
 ## Environment variables
 
-Set these in `server/.env` locally, and in Netlify's dashboard when deployed. Never commit `.env`.
+Set these in `server/.env`. Never commit `.env`.
 
 | Variable | Purpose | Default |
 |---|---|---|
@@ -65,25 +66,8 @@ Set these in `server/.env` locally, and in Netlify's dashboard when deployed. Ne
 
 Without the Razorpay keys the API still records orders, as pay on delivery.
 
-## Deploy to Netlify
-
-1. Import the repo in Netlify and leave the build settings empty, so `netlify.toml` is used.
-2. Set the Production branch under Site configuration, then Build & deploy.
-3. Add the environment variables above. Mark `MONGODB_URI` and `RAZORPAY_KEY_SECRET` as secret.
-4. Add `SECRETS_SCAN_OMIT_KEYS` with the value `PAY_MODE,TOKEN_AMOUNT,REFUND_DAYS,RAZORPAY_KEY_ID`.
-5. In MongoDB Atlas, open Network Access and allow `0.0.0.0/0`.
-6. Check `/api/health` on your site. It should show `"db":"connected"`.
-
-## Troubleshooting
-
-- **"We can't take bookings right now":** the API could not reach MongoDB. Open `/api/health`. Check that the Atlas cluster is not paused, that Network Access allows `0.0.0.0/0`, and that `MONGODB_URI` is correct in Netlify.
-- **Broken or old images:** make sure the `.webp` files are in `client/public/img/`, then hard-refresh with Ctrl+Shift+R.
-- **`EADDRINUSE ... :5000`:** another copy of the server is running. Stop it, or change `PORT`.
-- **Netlify build fails on secrets scanning:** add the non-secret keys to `SECRETS_SCAN_OMIT_KEYS`.
-
 ## Security notes
 
 - Keep `.env` out of git. Commit only `.env.example`.
-- If a secret was ever pasted into a chat, a commit or a screenshot, rotate it.
 - The Razorpay key secret must stay on the server.
 - Use Razorpay test keys (`rzp_test_...`) until you are ready to take real payments.
