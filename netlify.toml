@@ -15,3 +15,6 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "PAY_MODE,TOKEN_AMOUNT,REFUND_DAYS,RAZORPAY_KEY_ID"
