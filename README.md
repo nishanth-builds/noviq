@@ -106,7 +106,7 @@ noviq/
     app.js                     Express app and routes (no listen)
     index.js                   local / own-server startup, also serves client/dist
     config.js                  reads environment variables
-    db.js                      MongoDB connection (retrying locally, cached on Netlify)
+    db.js                      MongoDB connection (retrying locally, reconnecting on Netlify)
     models/ routes/ services/ utils/ data/
     netlify/functions/api.mjs  wraps app.js as a Netlify Function
     seed.js                    loads the products
@@ -170,9 +170,11 @@ Errors come back as JSON, so the UI can show a clear message.
 4. In MongoDB Atlas, open Network Access and allow `0.0.0.0/0`, because Netlify uses changing IP addresses.
 5. Do not set `VITE_BASE`. The site is served from `/`.
 6. Seed once from your own machine with the same `MONGODB_URI`: run `npm start` in `server/`, wait for `products synced`, then stop it.
-7. Check `/api/products` on your site URL. It should list all six headphones.
+7. Check `/api/health` on your site URL. It should show `"db":"connected"`. Then check `/api/products`, which should list all six headphones.
 
 **Deploying as a new site?** A new Netlify site starts with no settings. Repeat steps 2 to 6 before testing, and hard-refresh the browser (Ctrl+Shift+R) so it does not show cached images.
+
+**Deploying from a branch?** In Netlify, open Site configuration, then Build & deploy, then Continuous deployment, and set the Production branch. Push your changes to that branch.
 
 ### GitHub Pages (front end only)
 
@@ -185,6 +187,7 @@ The `Deploy to GitHub Pages` workflow builds the client with `VITE_BASE=/noviq/`
 | `EADDRINUSE ... :5000` | Another copy of the server is running. Stop it, or change `PORT`. |
 | `Wrong username or password in MONGODB_URI` | Check the password in the connection string. |
 | `Couldn't reach the server` | In Atlas, allow your IP (or `0.0.0.0/0` for Netlify) under Network Access. |
+| "We can't take bookings right now" | The API could not reach MongoDB. Open `/api/health`. If it says `disconnected`, check that the Atlas cluster is not paused, that Network Access allows `0.0.0.0/0`, and that `MONGODB_URI` is correct in Netlify. Netlify function logs show a `[mongo] connect failed:` line with the reason. |
 | Headphones show as broken images | The `.webp` files are missing from `client/public/img/`, or the browser cached old ones. Hard-refresh. |
 | Shop shows old colours or missing products | Restart the server so products re-sync, then refresh. |
 | Headphones have a white box around them | The image is not transparent. Re-export it as a cut-out with an alpha channel. |
