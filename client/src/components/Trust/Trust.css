@@ -1,0 +1,8 @@
+.trust { max-width: 1200px; margin: 0 auto 14vh; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #222; border-radius: 14px; background: linear-gradient(180deg, #101010, #080808); overflow: hidden; }
+.trust__item { display: flex; align-items: center; gap: 14px; padding: 22px 24px; border-right: 1px solid #1f1f1f; }
+.trust__item:last-child { border-right: 0; }
+.trust__item svg { flex: none; width: 30px; height: 30px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.trust__item b { display: block; font-size: .95rem; }
+.trust__item span { color: #9a9a9a; font-size: .78rem; font-weight: 300; }
+@media (max-width: 900px) { .trust { grid-template-columns: 1fr 1fr; } .trust__item:nth-child(2) { border-right: 0; } .trust__item:nth-child(-n+2) { border-bottom: 1px solid #1f1f1f; } }
+@media (max-width: 560px) { .trust { grid-template-columns: 1fr; } .trust__item { border-right: 0; border-bottom: 1px solid #1f1f1f; } .trust__item:last-child { border-bottom: 0; } }

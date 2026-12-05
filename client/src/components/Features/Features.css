@@ -1,0 +1,8 @@
+.features__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feature { border: 1px solid #222; background: linear-gradient(180deg, #101010, #080808); padding: 28px; border-radius: 14px; transition: border-color .3s, transform .3s; }
+.feature:hover { border-color: var(--accent); transform: translateY(-6px); }
+.feature svg { width: 34px; height: 34px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 18px; }
+.feature h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.feature p { color: #9a9a9a; font-size: .85rem; line-height: 1.6; font-weight: 300; }
+@media (max-width: 900px) { .features__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .features__grid { grid-template-columns: 1fr; } }

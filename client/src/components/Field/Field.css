@@ -1,0 +1,4 @@
+.field { display: grid; gap: 6px; font-size: .72rem; color: #9a9a9a; }
+.field--full { grid-column: 1 / -1; }
+.field__control { background: #000; border: 1px solid #2a2a2a; color: var(--paper); padding: 11px 12px; font: inherit; font-size: .85rem; border-radius: 8px; width: 100%; }
+.field__control:focus { outline: 0; border-color: var(--accent); }

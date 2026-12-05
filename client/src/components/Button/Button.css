@@ -1,0 +1,6 @@
+.btn { display: inline-block; border: 1px solid var(--paper); background: none; color: var(--paper); padding: 10px 26px; font: inherit; font-size: .8rem; cursor: pointer; text-align: center; transition: background .3s, color .3s, border-color .3s; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn--solid { background: var(--paper); color: #000; }
+.btn--solid:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn--wide { width: 100%; font-weight: 600; padding: 14px; }
+.btn:disabled { opacity: .5; cursor: wait; }

@@ -1,0 +1,6 @@
+.stage { height: 100vh; position: relative; overflow: hidden; }
+.stage__layer { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .stage { height: auto; overflow: visible; }
+  .stage__layer { position: relative; inset: auto; min-height: 100vh; }
+}

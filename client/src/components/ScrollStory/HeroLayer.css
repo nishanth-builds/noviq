@@ -1,0 +1,54 @@
+.hero { pointer-events: none; }
+.hero__logo-wrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hero__logo { position: absolute; top: 13vh; left: 0; right: 0; margin: 0; text-align: center; font: 400 min(22vw, 30vh)/1 "Russo One", "Outfit", sans-serif; letter-spacing: -.01em; }
+.hero__logo span { display: inline-block; transform: skewX(-10deg); padding: 0 .06em; background: linear-gradient(135deg, var(--accent) 5%, #4c1d95 48%, var(--accent) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero__stats { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; }
+.hero__stats-title { position: absolute; top: 11vh; left: 0; right: 0; text-align: center; font: italic 400 min(3.4vw, 6vh)/1.1 "Russo One", sans-serif; color: var(--accent); text-transform: uppercase; letter-spacing: .02em; }
+.statc { position: absolute; display: grid; gap: 6px; }
+.statc--l { left: 7vw; text-align: left; } .statc--r { right: 7vw; text-align: right; }
+.statc--t { top: 34vh; } .statc--b { top: 60vh; }
+.statc p { display: flex; align-items: baseline; gap: 8px; font: italic 400 min(7vw, 12vh)/1 "Russo One", sans-serif; }
+.statc--r p { justify-content: flex-end; }
+.statc p span { font-size: .38em; color: var(--accent); }
+.statc small { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: #bdbdbd; }
+.statc::after { content: ""; position: absolute; top: 50%; width: 5vw; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); }
+.statc--l::after { left: calc(100% + 1.2vw); } .statc--r::after { right: calc(100% + 1.2vw); transform: scaleX(-1); }
+.hero__foot { position: absolute; left: 7vw; right: 7vw; bottom: 9vh; display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; pointer-events: auto; z-index: 6; }
+.hero__foot p { max-width: 380px; font-size: .75rem; line-height: 1.7; text-transform: uppercase; font-weight: 300; }
+.hero__actions { display: flex; gap: 10px; }
+
+/* Home extras (reference-style): disc under the headphone, orbit ring, red callout pills, price */
+.hero__deco { position: absolute; inset: 0; pointer-events: none; }
+.hero__disc { position: absolute; z-index: 3; left: 50%; top: calc(52vh + min(46vw, 78vh) * .3); width: min(56vw, 96vh); height: min(10vw, 17vh); margin-left: calc(min(56vw, 96vh) * -.5); border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #2c2c2c 0%, #101010 55%, #050505 100%); border: 1px solid rgba(168,85,247,.35); box-shadow: 0 0 60px rgba(168,85,247,.18), inset 0 2px 0 rgba(255,255,255,.07); }
+.hero__orbit-wrap { position: absolute; z-index: 4; left: 0; right: 0; top: 5%; bottom: -5%; display: flex; align-items: center; justify-content: center; }
+.hero__orbit { width: min(74vw, 128vh); height: auto; overflow: visible; }
+.hero__orbit-ring { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.hero__orbit-text { fill: #fff; font: 500 13px "Outfit", sans-serif; letter-spacing: .22em; }
+.hero__tag { position: absolute; z-index: 6; padding: 9px 18px; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 8px 30px rgba(168,85,247,.35); }
+.hero__tag::after { content: ""; position: absolute; top: 50%; height: 1px; width: 7vw; background: rgba(255,255,255,.55); }
+.hero__tag::before { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: #fff; }
+.hero__tag--1 { right: 12vw; top: 24vh; }
+.hero__tag--1::after { right: 100%; }
+.hero__tag--1::before { right: calc(100% + 7vw - 3px); }
+.hero__tag--2 { left: 9vw; top: 62vh; }
+.hero__tag--2::after { left: 100%; }
+.hero__tag--2::before { left: calc(100% + 7vw - 3px); }
+.hero__price { position: absolute; z-index: 6; right: 7vw; top: 41vh; text-align: right; display: flex; flex-direction: column; gap: 4px; }
+.hero__price small { font-size: .68rem; color: #aaa; font-weight: 300; }
+.hero__price b { font: 400 clamp(1.8rem, 3.4vw, 3rem)/1 "Russo One", sans-serif; }
+.hero__spec { position: absolute; z-index: 6; right: 7vw; top: 56vh; list-style: none; padding: 0; display: grid; gap: 1px; font-size: .68rem; background: #222; border: 1px solid #2a2a2a; }
+.hero__spec li { padding: 9px 16px; background: rgba(12,12,12,.9); }
+.hero__spec li::before { content: "▸ "; color: var(--accent); }
+
+@media (max-width: 760px) {
+  .hero__logo { top: 20vh; font-size: 26vw; }
+  .hero__stats-title { top: 12vh; font-size: 6vw; }
+  .statc--l { left: 5vw; } .statc--r { right: 5vw; } .statc--t { top: 22vh; } .statc--b { top: 70vh; } .statc p { font-size: 11vw; } .statc::after { display: none; }
+  .hero__foot { flex-direction: column; align-items: flex-start; bottom: 6vh; }
+  .hero__orbit-wrap, .hero__tag, .hero__spec { display: none; }
+  .hero__price { right: 5vw; top: 14vh; }
+  .hero__disc { width: 90vw; margin-left: -45vw; top: calc(52vh + 24vw); height: 16vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__logo-wrap, .hero__logo, .hero__stats { position: relative; inset: auto; transform: none; margin: 0 auto; opacity: 1; }
+}

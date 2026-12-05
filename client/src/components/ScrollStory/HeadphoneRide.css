@@ -1,0 +1,7 @@
+/* Image is 1000x747, so half the height = 0.3735 x width */
+.ride { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ride__bike { position: absolute; top: 52%; left: 50%; width: min(46vw, 78vh); margin: calc(min(46vw, 78vh) * -.3735) 0 0 calc(min(46vw, 78vh) * -.5); }
+.ride__glow { position: absolute; left: 12%; right: 12%; top: 12%; bottom: 10%; background: radial-gradient(closest-side, rgba(168,85,247,.55), transparent 75%); filter: blur(40px); opacity: 0; }
+.ride__img { position: relative; width: 100%; height: auto; }
+@media (max-width: 760px) { .ride__bike { width: 96vw; margin: -36vw 0 0 -48vw; } }
+@media (prefers-reduced-motion: reduce) { .ride, .ride__bike { position: relative; inset: auto; margin: 0 auto; } }

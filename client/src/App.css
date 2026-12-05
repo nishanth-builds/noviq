@@ -1,0 +1,2 @@
+/* Everything after the pinned scroll story */
+.below { position: relative; z-index: 1; background: #000; padding: 14vh 6vw 0; }

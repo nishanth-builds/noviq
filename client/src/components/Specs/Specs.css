@@ -1,0 +1,17 @@
+.specs__wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 5vw; align-items: center; }
+.specs__pic { position: relative; }
+.specs__pic::before { content: ""; position: absolute; inset: 12% 8% 18%; background: radial-gradient(closest-side, var(--a, var(--accent)), transparent 75%); opacity: .28; filter: blur(30px); transition: background .5s; }
+.specs__pic img { position: relative; width: 100%; height: auto; }
+.specs__dots { position: relative; display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
+.specs__dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #333; background: var(--c); padding: 0; cursor: pointer; transition: transform .3s, border-color .3s; }
+.specs__dot:hover { transform: scale(1.15); }
+.specs__dot.is-on { border-color: #fff; }
+.specs__stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 28px; margin-bottom: 28px; }
+.stat b { display: block; font: 400 clamp(2rem, 3.6vw, 3rem)/1 "Russo One", sans-serif; color: var(--a, var(--accent)); transition: color .5s; }
+.stat b small { font-size: .35em; color: #bbb; }
+.stat > span { color: #9a9a9a; font-size: .8rem; }
+.specs__table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.specs__table td { padding: 12px 0; border-bottom: 1px solid #1d1d1d; color: #ddd; }
+.specs__table td:first-child { color: #9a9a9a; }
+.specs__table td:last-child { text-align: right; }
+@media (max-width: 900px) { .specs__wrap { grid-template-columns: 1fr; } }

@@ -1,0 +1,4 @@
+.shop { display: flex; align-items: center; justify-content: center; padding: 90px 4vw 6vh; }
+.shop__title { position: absolute; top: 15vh; left: 0; right: 0; text-align: center; font-style: italic; font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 2.2rem); }
+.shop__row { display: flex; align-items: flex-end; justify-content: center; gap: 2.5vw; width: 100%; margin-top: 8vh; }
+@media (max-width: 760px) { .shop__row { flex-wrap: wrap; gap: 3vw; } }
