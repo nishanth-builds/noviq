@@ -37,7 +37,7 @@ export default function App() {
         <Trust />
         <Features />
         <Specs products={products} selected={selected} onSelect={setSelectedSlug} />
-        <Reviews />
+        {/* <Reviews /> */}
         <TestDrive products={products} config={config} defaultModel={selected?.slug} />
         <Faq />
       </div>
