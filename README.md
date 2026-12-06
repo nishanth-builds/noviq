@@ -1,81 +1,102 @@
-# NOVIQ headphones site
+# NOVIQ on Netlify (`feature/live-site`)
 
-A full-stack MERN store for NOVIQ headphones: a scroll-animated storefront with a cart, online payments and free listening-session bookings.
+This branch deploys the whole store to Netlify: the React site is served as static files, and the Express API runs as a **Netlify Function**. Orders, cash on delivery, Razorpay payments and bookings all work from one site.
 
-**Live site:** https://noviq-headphones.netlify.app
+Live site: https://noviq-headphones.netlify.app
 
-This branch is the full deployment on Netlify: the React site plus the API as a serverless function.
+## How it fits together
 
-## Tech stack
+```
+Browser
+  |-- static files ------> client/dist            (built by Vite)
+  `-- /api/*  -----------> Netlify Function "api"  (server/netlify/functions/api.mjs)
+                              |-- Express app     (server/app.js)
+                              |-- MongoDB Atlas   (MONGODB_URI)
+                              `-- Razorpay API    (RAZORPAY_KEY_*)
+```
 
-This project is built on the **MERN stack**:
+A Netlify Function starts when a request arrives and is frozen afterwards, so it can wake up without a database connection. `server/db.js` therefore reconnects on demand (`ensureDb`) instead of connecting once.
 
-- **M**ongoDB: database for products, orders and bookings
-- **E**xpress.js: backend API
-- **R**eact: front end
-- **N**ode.js: server runtime
+## Settings the deployment needs
 
-Payments run through Razorpay, and the site is hosted on Netlify.
+Put these in `netlify.toml` at the repository root. Compare with yours before changing it.
 
-## Features
+```toml
+[build]
+  command = "cd client && npm install && npm run build"
+  publish = "client/dist"
 
-- Animated product pages with a scroll story
-- Sound page with a lineup of six headphone colours that light up one by one
-- Product catalogue served from MongoDB, kept in sync with `server/data/products.js`
-- Cart and order placement
-- Razorpay payments, either full payment or a per-headphone booking amount (`PAY_MODE`)
-- Free 30-minute listening sessions with date and time-slot booking
+[functions]
+  directory = "server/netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
+
+`api.mjs` rewrites `/.netlify/functions/api/...` back to `/api/...` so the Express routes match.
 
 ## Environment variables
 
-Set these in Netlify under Site configuration, then Environment variables. Never commit `.env`.
+Netlify never sees your local `.env`. Add these in **Site configuration, Environment variables**:
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `MONGODB_URI` | MongoDB connection string | required |
-| `RAZORPAY_KEY_ID` | Razorpay key ID (public) | empty: online payments off |
-| `RAZORPAY_KEY_SECRET` | Razorpay secret, server only | empty: online payments off |
-| `PAY_MODE` | `full` or `token` (booking amount only) | `full` |
-| `TOKEN_AMOUNT` | Booking amount per headphone, in INR | `1000` |
-| `REFUND_DAYS` | Refund window in days | `7` |
+| Name | Value |
+|---|---|
+| `MONGODB_URI` | Atlas connection string, ending in `/noviq` |
+| `RAZORPAY_KEY_ID` | Razorpay key ID (test key until you go live) |
+| `RAZORPAY_KEY_SECRET` | Razorpay secret |
+| `PAY_MODE` | `full` |
+| `TOKEN_AMOUNT` | `1000` |
+| `REFUND_DAYS` | `7` |
 
-Without the Razorpay keys the API still records orders, as pay on delivery.
+Without `MONGODB_URI` the API falls back to a local database that does not exist on Netlify, and every order fails.
 
-## Deploy to Netlify
+## MongoDB Atlas
 
-1. Import the repo in Netlify and leave the build settings empty, so `netlify.toml` is used.
-2. Set the Production branch to `feature/live-site` under Site configuration, then Build & deploy.
-3. Add the environment variables above. Mark `MONGODB_URI` and `RAZORPAY_KEY_SECRET` as secret.
-4. Add `SECRETS_SCAN_OMIT_KEYS` with the value `PAY_MODE,TOKEN_AMOUNT,REFUND_DAYS,RAZORPAY_KEY_ID`.
-5. In MongoDB Atlas, open Network Access and allow `0.0.0.0/0`.
-6. Check `/api/health` on your site. It should show `"db":"connected"`.
+1. **Network Access**: add `0.0.0.0/0`. Netlify Functions run on changing IP addresses, so a fixed list causes random failures.
+2. **Database Access**: use a user whose password has only letters and numbers, or URL-encode symbols (`@` becomes `%40`, `#` becomes `%23`).
+3. Run `npm run seed` once from your computer (in `server`) so the products exist.
 
-## Run locally
+## Deploy steps
 
-You need Node.js 18 or newer and a MongoDB connection string.
+1. Push this branch, or merge it into `main` (Netlify builds the branch you choose under Site configuration, Build and deploy).
+2. In Netlify choose **Add new site, Import an existing project**, and pick the `noviq` repository.
+3. Confirm the build command, publish folder and functions folder match the settings above.
+4. Add the environment variables, then deploy.
+5. Open `https://YOUR-SITE.netlify.app/api/health`. It should show `"db":"connected"`.
+6. Place a Cash on delivery order, then a test payment with Razorpay test keys. Check the `orders` collection in Atlas.
 
-```bash
-# Terminal 1
-cd server
-npm install
-cp .env.example .env        # Windows: copy .env.example .env
-npm run dev
-
-# Terminal 2
-cd client
-npm install
-npm run dev                 # open http://localhost:5173
-```
+Every push to the connected branch redeploys the site.
 
 ## Troubleshooting
 
-- **"We can't take bookings right now":** the API could not reach MongoDB. Open `/api/health`. Check that the Atlas cluster is not paused, that Network Access allows `0.0.0.0/0`, and that `MONGODB_URI` is correct in Netlify.
-- **Broken or old images:** make sure the `.webp` files are in `client/public/img/`, then hard-refresh with Ctrl+Shift+R.
-- **Netlify build fails on secrets scanning:** add the non-secret keys to `SECRETS_SCAN_OMIT_KEYS`.
+| What you see | Likely cause and fix |
+|---|---|
+| "We can't take bookings right now" (503) | MongoDB isn't connected. Open `/api/health` and read the `problem` text. Check `MONGODB_URI`, the Atlas password and Network Access. |
+| "Your payment went through but we couldn't confirm it" | The confirmation request failed, usually the same database problem. The payment ID shown is in your Razorpay dashboard. Fix the database, then check the order in Atlas. |
+| First order after a quiet period is slow | Cold start. The function reconnects to MongoDB, which takes a few seconds. |
+| Function times out | Netlify's default limit is 10 seconds. Keep `serverSelectionTimeoutMS` at 6000 or lower in `server/db.js`. |
+| `/api/...` returns the home page | The `/api/*` redirect is missing or placed after the catch-all `/*` redirect. |
+| Images or scripts missing | The site is being opened under a sub-path. Only the GitHub Pages build uses `VITE_BASE`. On Netlify leave it unset. |
 
-## Security notes
+## Test locally the Netlify way
 
-- Keep `.env` out of git. Commit only `.env.example`.
-- If a secret was ever pasted into a chat, a commit or a screenshot, rotate it.
-- The Razorpay key secret must stay on the server.
-- Use Razorpay test keys (`rzp_test_...`) until you are ready to take real payments.
+```bash
+npm install -g netlify-cli
+netlify dev
+```
+
+This runs the client and the function together, reading `server/.env`.
+
+## Security
+
+- Do not commit `.env`. Use Netlify's environment variables for secrets.
+- Switch to Razorpay live keys only after test payments work end to end, and set `CLIENT_ORIGIN` to your site's address.
+- Replace the sample reviews with real customer reviews before showing them publicly.
