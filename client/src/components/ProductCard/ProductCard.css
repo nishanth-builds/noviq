@@ -7,4 +7,8 @@
 .card__info span { color: #9a9a9a; font-size: .7rem; font-weight: 300; }
 .card__info button { margin-top: 6px; background: none; color: var(--paper); border: 1px solid #444; padding: 7px 16px; font: inherit; font-size: .7rem; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
 .card__info button:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-@media (max-width: 760px) { .card { flex-basis: 44vw; } .card__info span, .card__info button { display: none; } }
+@media (max-width: 760px) {
+  .card { flex-basis: 44vw; }
+  .card__info span { display: none; }                     /* tagline is too long for two columns */
+  .card__info button { padding: 10px 14px; min-height: 40px; font-size: .75rem; border-color: var(--accent); }   /* keep "Add to cart" on phones: easy to tap */
+}
