@@ -49,9 +49,36 @@ async function syncProducts() {
 }
 
 let once = null;
-/** Serverless: connect once per warm instance (no retry loop, no product sync). */
+let lastError = "";
+export const dbLastError = () => lastError;
+
+/** Waits (up to `ms`) for a connection that is already being made. */
+export async function waitForDb(ms = 9000) {
+  const end = Date.now() + ms;
+  while (!dbReady() && Date.now() < end) await new Promise(r => setTimeout(r, 250));
+  return dbReady();
+}
+
+/**
+ * Serverless: (re)connect when this instance has no live connection. A function instance can be frozen
+ * between requests and thawed with a dead socket, so this checks the state on every request instead of
+ * trusting an old "connected once" promise.
+ */
 export function connectDbOnce() {
   if (dbReady()) return Promise.resolve();
-  if (!once) once = mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 }).catch(err => { once = null; throw err; });
+  if (!once) {
+    once = mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 6000, maxPoolSize: 5, socketTimeoutMS: 20000, heartbeatFrequencyMS: 10000 })
+      .then(() => { lastError = ""; })
+      .catch(err => { lastError = explain(err); console.error("[mongo] ✖ connection failed:", lastError); throw err; })
+      .finally(() => { once = null; });
+  }
   return once;
+}
+
+/** Makes sure MongoDB is connected before a request that needs it. Returns true when it is. */
+export async function ensureDb() {
+  if (dbReady()) return true;
+  if (mongoose.connection.readyState === 2) return waitForDb();       // another connect is already running
+  try { await connectDbOnce(); } catch { /* reason is stored in lastError */ }
+  return dbReady();
 }

@@ -7,6 +7,8 @@ import "./ScrollStory.css";
 
 export default function ScrollStory({ products, onAdd, onNavigate }) {
   const root = useRef(null);
+  const introPlayed = useRef(false);   // the page-load intro plays once, even if the effect below re-runs
+  const lineup = products.map(p => p.slug + (p.featured ? "*" : "")).join(",");   // changes only when the lineup itself changes, not on every data refresh
 
   useEffect(() => {
     const q = s => root.current.querySelector(s);
@@ -28,14 +30,17 @@ export default function ScrollStory({ products, onAdd, onNavigate }) {
         gsap.set(".card--featured img", { opacity: 0 });
 
         // Page-load intro (on wrapper elements so it never fights the scroll timeline)
-        gsap.from(".hero__logo-wrap", { yPercent: 25, opacity: 0, duration: 1.1, ease: "power4.out" });
-        gsap.from(".ride", { xPercent: -40, opacity: 0, duration: 1.3, ease: "power3.out", delay: 0.2 });
-        gsap.from(".hero__foot > *", { y: 24, opacity: 0, stagger: 0.12, delay: 0.8 });
-        gsap.from(".hero__orbit-ring", { strokeDashoffset: 1, duration: 1.8, ease: "power2.out", delay: 0.4 });
-        gsap.from(".hero__orbit-text", { opacity: 0, duration: 1, delay: 1.2 });
-        gsap.from(".hero__disc", { scaleX: 0.4, opacity: 0, duration: 1.2, ease: "power3.out", delay: 0.3 });
-        gsap.from(".hero__tag", { scale: 0.6, opacity: 0, stagger: 0.18, duration: 0.7, ease: "back.out(1.7)", delay: 1 });
-        gsap.from(".hero__price, .hero__spec", { y: 24, opacity: 0, stagger: 0.15, duration: 0.8, ease: "power3.out", delay: 1.1 });
+        if (!introPlayed.current) {
+          introPlayed.current = true;
+          gsap.from(".hero__logo-wrap", { yPercent: 25, opacity: 0, duration: 1.1, ease: "power4.out" });
+          gsap.from(".ride", { xPercent: -40, opacity: 0, duration: 1.3, ease: "power3.out", delay: 0.2 });
+          gsap.from(".hero__foot > *", { y: 24, opacity: 0, stagger: 0.12, delay: 0.8 });
+          gsap.from(".hero__orbit-ring", { strokeDashoffset: 1, duration: 1.8, ease: "power2.out", delay: 0.4 });
+          gsap.from(".hero__orbit-text", { opacity: 0, duration: 1, delay: 1.2 });
+          gsap.from(".hero__disc", { scaleX: 0.4, opacity: 0, duration: 1.2, ease: "power3.out", delay: 0.3 });
+          gsap.from(".hero__tag", { scale: 0.6, opacity: 0, stagger: 0.18, duration: 0.7, ease: "back.out(1.7)", delay: 1 });
+          gsap.from(".hero__price, .hero__spec", { y: 24, opacity: 0, stagger: 0.15, duration: 0.8, ease: "power3.out", delay: 1.1 });
+        }
 
         gsap.set(".ride__bike", { autoAlpha: 1 });
         const tl = gsap.timeline({
@@ -77,7 +82,7 @@ export default function ScrollStory({ products, onAdd, onNavigate }) {
       });
     }, root);
     return () => { ctx.revert(); mm.revert(); };
-  }, [products]);
+  }, [lineup]);
 
   return (
     <main className="stage" id="top" ref={root}>
